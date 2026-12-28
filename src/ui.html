@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canva keyword generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Colours, radii and fonts from Astro Digital v3 (app/src/styles/tokens.css) */
+  :root {
+    --ink: #0a2533; --aqua: #a0e1da; --mist: #e8f8f5; --white: #ffffff; --mute: #455e67;
+    --line: #cfe3e0; --coral: #ff6f5e; --frond: #1b6e71; --sky: #bfe6f7; --blush: #ffdcd3;
+    --radius-button: 16px; --radius-field: 12px; --radius-block: 24px;
+    --shadow-device: 0 10px 32px rgb(10 37 51 / 0.12);
+    --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--mist); font-size: 16px; line-height: 1.5; }
+  em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+  header h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0 0 28px; color: var(--mute); max-width: 640px; }
+  .block { background: var(--white); border-radius: var(--radius-block); padding: 24px; box-shadow: var(--shadow-device); margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+  label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--mute); }
+  input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-field); padding: 12px 14px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--frond); }
+  textarea { resize: vertical; min-height: 84px; font-size: 0.875rem; }
+  .row { margin-top: 16px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--frond); }
+  .adv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 0.875rem; margin-top: 12px; }
+  .check input { width: auto; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: var(--radius-button); padding: 13px 22px; cursor: pointer; transition: transform var(--ease-calm) 200ms, opacity 200ms; }
+  button:hover { transform: translateY(-1px); }
+  button:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .primary { background: var(--coral); color: var(--ink); }
+  .dark { background: var(--ink); color: var(--white); }
+  .ghost { background: var(--mist); color: var(--ink); border: 1.5px solid var(--line); }
+  .progress { height: 10px; background: var(--mist); border-radius: 99px; overflow: hidden; margin-top: 20px; display: none; }
+  .progress div { height: 100%; width: 0; background: var(--frond); transition: width var(--ease-calm) 300ms; }
+  .status { margin-top: 12px; font-size: 0.875rem; color: var(--mute); min-height: 1.5em; }
+  .log { margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.875rem; max-height: 140px; overflow: auto; }
+  .log li.bad { color: #b3261e; }
+  .log li.warn { color: var(--frond); }
+  .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .results-head h2 { margin: 0; font-size: 1.875rem; }
+  .card { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .thumb { width: 120px; height: 120px; border-radius: var(--radius-field); background: repeating-conic-gradient(var(--mist) 0 25%, var(--white) 0 50%) 0 0 / 16px 16px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); }
+  .thumb img { max-width: 100%; max-height: 100%; }
+  .file { font-size: 0.875rem; color: var(--mute); display: flex; justify-content: space-between; gap: 8px; }
+  .badge { background: var(--aqua); border-radius: 99px; padding: 0 10px; font-size: 0.8125rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .badge.low { background: var(--blush); }
+  .card input { margin: 6px 0 8px; font-weight: 600; }
+  .empty { color: var(--mute); font-size: 0.875rem; }
+  @media (max-width: 720px) { .adv { grid-template-columns: 1fr 1fr; } .grid { grid-template-columns: 1fr; } .card { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Canva <em>keyword</em> generator</h1>
+    <p>Pick a folder of illustrations. Claude Code looks at each one and writes a title and keywords for Canva Creator, saved as canva-metadata.csv in the same folder.</p>
+  </header>
+
+  <section class="block">
+    <div class="grid">
+      <div>
+        <label for="folder">Folder <span class="hint">(full path, e.g. /Users/you/Desktop/bali-set)</span></label>
+        <input id="folder" placeholder="/Users/you/Desktop/illustrations" autocomplete="off">
+      </div>
+      <button class="ghost" id="pick" type="button">Choose folder</button>
+    </div>
+    <div class="row">
+      <label for="context">About this set <span class="hint">(optional, helps the keywords)</span></label>
+      <input id="context" placeholder="Bali watercolor tropical flowers for wedding invitations">
+    </div>
+    <details>
+      <summary>More settings</summary>
+      <div class="adv">
+        <div><label for="model">Model</label><input id="model" placeholder="Claude Code default"></div>
+        <div><label for="minKeywords">Fewest keywords</label><input id="minKeywords" type="number" min="5" value="10"></div>
+        <div><label for="maxKeywords">Most keywords</label><input id="maxKeywords" type="number" min="5" value="20"></div>
+        <div><label for="artist">Artist</label><input id="artist" placeholder="optional"></div>
+        <div><label for="concurrency">At once</label><input id="concurrency" type="number" min="1" max="6" value="2"></div>
+        <div><label for="limit">Only the first</label><input id="limit" type="number" min="1" placeholder="all"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="redo"> Write every image again, even ones already in the CSV</label>
+      <label class="check"><input type="checkbox" id="dryRun"> Test run without Claude (placeholder words)</label>
+    </details>
+    <div class="actions">
+      <button class="primary" id="run" type="button">Generate keywords</button>
+      <button class="ghost" id="stop" type="button" disabled>Stop after current</button>
+      <button class="ghost" id="load" type="button">Show existing CSV</button>
+    </div>
+    <div class="progress" id="progress"><div></div></div>
+    <div class="status" id="status"></div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="block">
+    <div class="results-head">
+      <h2>Your <em>keywords</em></h2>
+      <div class="actions" style="margin:0">
+        <button class="dark" id="save" type="button" disabled>Save my edits</button>
+        <button class="ghost" id="download" type="button" disabled>Download CSV</button>
+      </div>
+    </div>
+    <div id="cards"><p class="empty">Results show here as each illustration is done. You can edit any title or keyword before saving.</p></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const rows = new Map(); // filename -> row
+let currentFolder = "";
+
+function folderValue() { return $("folder").value.trim().replace(/^['"]|['"]$/g, ""); }
+function setStatus(text) { $("status").textContent = text; }
+function log(text, cls) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  if (cls) li.className = cls;
+  $("log").prepend(li);
+}
+function keywordCount(text) { return text.split(",").map((k) => k.trim()).filter(Boolean).length; }
+
+function renderCard(row) {
+  let card = document.querySelector(`[data-file="${CSS.escape(row.filename)}"]`);
+  const empty = document.querySelector("#cards .empty");
+  if (empty) empty.remove();
+  if (!card) {
+    card = document.createElement("div");
+    card.className = "card";
+    card.dataset.file = row.filename;
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = `/api/thumb?folder=${encodeURIComponent(currentFolder)}&file=${encodeURIComponent(row.filename)}`;
+    thumb.append(img);
+    const right = document.createElement("div");
+    const file = document.createElement("div");
+    file.className = "file";
+    const name = document.createElement("span");
+    name.textContent = row.filename;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    file.append(name, badge);
+    const title = document.createElement("input");
+    title.className = "title";
+    const keywords = document.createElement("textarea");
+    keywords.className = "keywords";
+    const update = () => {
+      const r = rows.get(row.filename);
+      r.title = title.value;
+      r.keywords = keywords.value;
+      const n = keywordCount(keywords.value);
+      badge.textContent = `${n} keywords`;
+      badge.classList.toggle("low", n < 5);
+      $("save").disabled = false;
+    };
+    title.addEventListener("input", update);
+    keywords.addEventListener("input", update);
+    right.append(file, title, keywords);
+    card.append(thumb, right);
+    $("cards").append(card);
+  }
+  card.querySelector(".title").value = row.title;
+  card.querySelector(".keywords").value = row.keywords;
+  const n = keywordCount(row.keywords);
+  const badge = card.querySelector(".badge");
+  badge.textContent = `${n} keywords`;
+  badge.classList.toggle("low", n < 5);
+}
+
+async function loadExisting() {
+  const folder = folderValue();
+  if (!folder) return setStatus("Add the folder path first.");
+  const res = await fetch(`/api/rows?folder=${encodeURIComponent(folder)}`);
+  const data = await res.json();
+  if (!res.ok) return setStatus(data.error);
+  currentFolder = folder;
+  rows.clear();
+  $("cards").replaceChildren();
+  data.rows.forEach((r) => { rows.set(r.filename, r); renderCard(r); });
+  if (!data.rows.length) $("cards").innerHTML = '<p class="empty">No CSV in this folder yet.</p>';
+  setStatus(`${data.images.length} illustrations in the folder, ${data.rows.length} in the CSV.`);
+  $("download").disabled = !data.rows.length;
+}
+
+$("pick").addEventListener("click", async () => {
+  const res = await fetch("/api/pick-folder", { method: "POST" });
+  const { folder } = await res.json();
+  if (folder) $("folder").value = folder;
+  else setStatus("The folder picker only works on a Mac. Paste the path instead.");
+});
+
+$("load").addEventListener("click", loadExisting);
+
+$("run").addEventListener("click", () => {
+  const folder = folderValue();
+  if (!folder) return setStatus("Add the folder path first.");
+  currentFolder = folder;
+  const p = new URLSearchParams({ folder });
+  for (const id of ["context", "model", "minKeywords", "maxKeywords", "artist", "concurrency", "limit"]) if ($(id).value) p.set(id, $(id).value);
+  if ($("redo").checked) p.set("redo", "1");
+  if ($("dryRun").checked) p.set("dryRun", "1");
+
+  $("run").disabled = true;
+  $("stop").disabled = false;
+  $("log").replaceChildren();
+  $("progress").style.display = "block";
+  const bar = $("progress").firstElementChild;
+  bar.style.width = "0";
+  setStatus("Starting…");
+
+  const es = new EventSource(`/api/run?${p}`);
+  const finish = () => { es.close(); $("run").disabled = false; $("stop").disabled = true; };
+  es.onmessage = (msg) => {
+    const e = JSON.parse(msg.data);
+    if (e.type === "start") {
+      if ($("redo").checked) { rows.clear(); $("cards").replaceChildren(); }
+      else if (e.alreadyDone) {
+        fetch(`/api/rows?folder=${encodeURIComponent(folder)}`).then((r) => r.json()).then((d) => {
+          (d.rows || []).forEach((r) => { if (!rows.has(r.filename)) { rows.set(r.filename, r); renderCard(r); } });
+          $("download").disabled = !rows.size;
+        });
+      }
+      setStatus(`${e.total} illustrations, ${e.alreadyDone} already done, working on ${e.todo}.`);
+      if (!e.todo) bar.style.width = "100%";
+    } else if (e.type === "item") {
+      rows.set(e.row.filename, e.row);
+      renderCard(e.row);
+      bar.style.width = `${Math.round((e.finished / e.todo) * 100)}%`;
+      setStatus(`${e.finished} of ${e.todo} done…`);
+      $("download").disabled = false;
+    } else if (e.type === "fail") {
+      log(`${e.filename}: ${e.why}`, "bad");
+    } else if (e.type === "warn") {
+      log(e.message, "warn");
+    } else if (e.type === "error") {
+      setStatus(e.message);
+      finish();
+    } else if (e.type === "end") {
+      let text = `Done: ${e.done} of ${e.total} in the CSV.`;
+      if (e.failed.length) text += ` ${e.failed.length} failed, run again to retry them.`;
+      if (e.stoppedForLimit) text += " Stopped because Claude Code hit your plan's limit. Run again later and it carries on.";
+      else if (e.done < e.total) text += ` ${e.total - e.done} still to do.`;
+      setStatus(text);
+      finish();
+    }
+  };
+  es.onerror = () => { setStatus("Lost the connection to the tool. Is the terminal still running?"); finish(); };
+});
+
+$("stop").addEventListener("click", async () => {
+  await fetch("/api/stop", { method: "POST" });
+  setStatus("Stopping after the illustrations in progress…");
+  $("stop").disabled = true;
+});
+
+$("save").addEventListener("click", async () => {
+  const res = await fetch("/api/save", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ folder: currentFolder, rows: [...rows.values()] }),
+  });
+  const data = await res.json();
+  setStatus(res.ok ? `Saved. canva-metadata.csv now has ${data.total} rows.` : data.error);
+  if (res.ok) $("save").disabled = true;
+});
+
+$("download").addEventListener("click", () => {
+  location.href = `/api/csv?folder=${encodeURIComponent(currentFolder)}`;
+});
+</script>
+</body>
+</html>
